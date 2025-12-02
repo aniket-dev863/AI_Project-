@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Movie Recommendation System</title>
+
+<!-- GOOGLE FONT -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- GLOBAL ---------- */
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(120deg, #141E30, #243B55);
+    font-family: 'Poppins', sans-serif;
+    color: white;
+}
+
+/* ---------- CONTAINER ---------- */
+.container {
+    width: 500px;
+    margin: 80px auto;
+    text-align: center;
+}
+
+/* ---------- TITLE ---------- */
+.title {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+/* ---------- INPUT CARD ---------- */
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+}
+
+.input {
+    width: 80%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+    font-size: 16px;
+    outline: none;
+}
+
+.btn {
+    background: #ff9800;
+    border: none;
+    padding: 12px 25px;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #ffa726;
+    transform: scale(1.05);
+}
+
+/* ---------- RECOMMENDATION BOX ---------- */
+.result-box {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    text-align: left;
+}
+
+.movie-item {
+    padding: 10px;
+    background: rgba(255,255,255,0.15);
+    margin: 7px 0;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.movie-item:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateX(5px);
+}
+
+/* ---------- ERROR ---------- */
+.error {
+    color: #ff5252;
+    font-weight: bold;
+}
+
+/* ---------- LOADER ---------- */
+.loader {
+    display: none;
+    margin: 20px auto;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #ff9800;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="title">🎬 Movie Recommendation System</h1>
+
+    <div class="card">
+        <input type="text" id="movieInput" placeholder="Enter a movie name..." class="input">
+        <button onclick="sendMovie()" class="btn">Get Recommendations</button>
+    </div>
+
+    <div class="loader" id="loader"></div>
+
+    <div id="resultBox" class="result-box"></div>
+</div>
+
+<script>
+function sendMovie() {
+    let movie = document.getElementById("movieInput").value.trim();
+    if (!movie) {
+        alert("Please enter a movie name!");
+        return;
+    }
+
+    // show loader
+    document.getElementById("loader").style.display = "block";
+
+    fetch("/recommend", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: "movie=" + movie
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("loader").style.display = "none";
+
+        let box = document.getElementById("resultBox");
+
+        if (!Array.isArray(data)) {
+            box.innerHTML = `<p class="error">❌ Unexpected server response</p>`;
+            return;
+        }
+
+        box.innerHTML =
+            `<h3 class="result-title">Recommended Movies</h3>` +
+            data.map(m => `<div class="movie-item">🍿 ${m}</div>`).join("");
+    })
+    .catch(() => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("resultBox").innerHTML =
+            `<p class="error">❌ Server error. Try again.</p>`;
+    });
+}
+</script>
+
+</body>
+</html>
