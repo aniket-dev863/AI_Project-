@@ -1,0 +1,12 @@
+# Dataset and Large Models
+similarity.pkl
+
+# System Files (Mac/Windows)
+.DS_Store
+Thumbs.db
+
+# Python Cache
+__pycache__/
+*.pyc
+venv/
+env/
